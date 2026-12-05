@@ -432,6 +432,13 @@ export default function CadastroPage() {
               <span className="text-white font-medium">{firmName}</span> foi configurada automaticamente com:
             </p>
 
+            {result.setupFailed && (
+              <div className="flex items-start gap-2 text-left text-amber-300 text-sm bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2.5 mt-4">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5"/>
+                <span>A empresa foi criada, mas o conteúdo inicial não pôde ser carregado. Avise o suporte para concluir a configuração.</span>
+              </div>
+            )}
+
             <div className="grid grid-cols-3 gap-3 my-6">
               {[
                 { label: 'Categorias', value: result.created?.categories || 0 },
