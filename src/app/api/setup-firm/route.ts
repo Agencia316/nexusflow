@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
+import { supabaseAdmin as supabase, hasServiceRole } from '@/lib/supabase-admin'
 
 // Seed de categorias por segmento
 const CATEGORIES: Record<string, any[]> = {
@@ -330,6 +330,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'firmId e segment são obrigatórios' }, { status: 400 })
   }
 
+  // Sem a service role o cliente cai na anon key e o RLS barra todos os inserts
+  // SEM erro visível — foi assim que um preview criou uma empresa vazia dizendo
+  // "configurada". Falhar aqui deixa o problema explícito.
+  if (!hasServiceRole) {
+    console.error('[setup-firm] SUPABASE_SERVICE_ROLE_KEY ausente no ambiente')
+    return NextResponse.json({ error: 'Configuração do servidor incompleta.' }, { status: 500 })
+  }
+
+  // Idempotente: firma que já tem conteúdo não é populada de novo (a rota é
+  // pública; sem isto, chamá-la duas vezes duplicaria tudo).
+  const { count: existing } = await supabase
+    .from('nf_categories').select('id', { count: 'exact', head: true }).eq('firm_id', firmId)
+  if (existing) {
+    return NextResponse.json({ ok: true, skipped: true, created: { categories: 0, documents: 0, training_paths: 0 } })
+  }
+
   // Segmento sem pacote próprio recebe o conteúdo genérico (nunca o de advocacia).
   const cats = CATEGORIES[segment] || CATEGORIES.outro
   const docs = DOCS[segment] || DOCS.outro
@@ -376,10 +392,11 @@ export async function POST(req: NextRequest) {
   )
 
   // 1. Criar categorias
-    const { data: createdCats } = await supabase
+    const { data: createdCats, error: catError } = await supabase
       .from('nf_categories')
       .insert(cats.map(c => ({ ...c, firm_id: firmId })))
       .select()
+    if (catError || !createdCats?.length) throw new Error(catError?.message || 'Categorias não foram criadas.')
 
     const catIds = (createdCats || []).map(c => c.id)
 
@@ -397,10 +414,11 @@ export async function POST(req: NextRequest) {
       view_count: 0,
     }))
 
-    const { data: createdDocs } = await supabase
+    const { data: createdDocs, error: docError } = await supabase
       .from('nf_documents')
       .insert(docsToInsert)
       .select()
+    if (docError || !createdDocs?.length) throw new Error(docError?.message || 'Documentos não foram criados.')
 
     const docIds = (createdDocs || []).map(d => d.id)
 
