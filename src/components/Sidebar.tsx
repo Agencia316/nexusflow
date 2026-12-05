@@ -10,7 +10,7 @@ import {
   LayoutDashboard, FileText, Plus, MessageSquareText,
   GraduationCap, BarChart3, Users, LogOut, BookOpen,
   ChevronRight, Wrench, Shield, Bell, Library, Settings,
-  Building2, Menu, X, ClipboardList, KeyRound
+  Building2, Menu, X, ClipboardList, KeyRound, PlayCircle
 } from 'lucide-react'
 
 // managerOnly = admin + editor | adminOnly = admin only | superOnly = super-admin (Três16)
@@ -18,6 +18,7 @@ const nav = [
   { label: 'Administração',        href: '/app/admin',        icon: Building2, superOnly: true },
   { label: 'Dashboard',            href: '/app/dashboard',    icon: LayoutDashboard },
   { label: 'Treinamentos',         href: '/app/training',     icon: GraduationCap },
+  { label: 'Vídeos',               href: '/app/videos',       icon: PlayCircle, managerOnly: true },
   { label: 'Alertas',              href: '/app/alertas',      icon: Bell, badge: true },
   { label: 'Base de Conhecimento', href: '/app/docs',         icon: FileText },
   { label: 'Novo Documento',       href: '/app/docs/new',     icon: Plus, sub: true, managerOnly: true },
