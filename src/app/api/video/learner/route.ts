@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin as db } from '@/lib/supabase-admin'
+import { supabaseAdmin as db, hasServiceRole } from '@/lib/supabase-admin'
 import {
   getLearnerSession, signLearnerToken, hashPin, safeEqual, judgeHeartbeat, shuffle,
   watchedPct, learnerStatus, type Range, type LearnerSession,
@@ -21,6 +21,13 @@ const LOCK_MINUTES = 15
 const err = (error: string, status = 400) => NextResponse.json({ error }, { status })
 
 export async function POST(req: NextRequest) {
+  // Estas tabelas não têm policy de RLS: sem a service role nada funciona, e
+  // falharia de forma confusa (login "incorreto", listas vazias).
+  if (!hasServiceRole) {
+    console.error('[video] SUPABASE_SERVICE_ROLE_KEY ausente no ambiente')
+    return err('Configuração do servidor incompleta. Contate o suporte.', 500)
+  }
+
   let body: any
   try { body = await req.json() } catch { return err('Requisição inválida.') }
 
