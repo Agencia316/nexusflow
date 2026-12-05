@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFirm } from '@/lib/firm-context'
 import { getToken } from '@/lib/session'
 import { parseYouTubeId, loadYouTubeApi } from '@/lib/youtube'
+import { FACTORS, FACTOR_INFO, profileLabel, BEHAVIOR_DISCLAIMER, type Factor } from '@/lib/behavior-profile'
+import BehaviorBars from '@/components/BehaviorBars'
 import {
   PlayCircle, Users, BarChart3, Plus, Loader2, AlertCircle, Copy, Check, Download,
   Pencil, Trash2, Sparkles, KeyRound, UserX, UserCheck, X, Save, ListChecks,
@@ -27,7 +29,11 @@ type Progress = {
 }
 type Question = { id: string; question: string; options: string[]; correct_index: number; approved: boolean }
 type Credential = { matricula: number; pin: string; name: string }
-type Tab = 'relatorio' | 'colaboradores' | 'videos'
+type Behavior = {
+  learnerId: string; scores: Record<Factor, number>; primary: Factor; secondary: Factor | null
+  completedAt: string; retakeAllowed: boolean
+}
+type Tab = 'relatorio' | 'colaboradores' | 'videos' | 'comportamento'
 
 const EMPTY_VIDEO = {
   id: '', title: '', description: '', youtubeUrl: '', duration: '', passScore: '70',
@@ -90,6 +96,9 @@ export default function VideosPage() {
   const [videos, setVideos] = useState<Video[]>([])
   const [learners, setLearners] = useState<Learner[]>([])
   const [progress, setProgress] = useState<Progress[]>([])
+  const [behaviorEnabled, setBehaviorEnabled] = useState(false)
+  const [behavior, setBehavior] = useState<Behavior[]>([])
+  const [behaviorOpen, setBehaviorOpen] = useState('')
 
   const [reportVideoId, setReportVideoId] = useState('')
   const [learnerForm, setLearnerForm] = useState({ name: '', sector: '' })
@@ -116,6 +125,7 @@ export default function VideosPage() {
     const data = await api('overview')
     setSlug(data.firm?.slug || '')
     setVideos(data.videos); setLearners(data.learners); setProgress(data.progress)
+    setBehaviorEnabled(!!data.behaviorEnabled); setBehavior(data.behavior || [])
     setReportVideoId(prev => (data.videos.some((v: Video) => v.id === prev) ? prev : data.videos[0]?.id || ''))
   }, [api])
 
@@ -188,6 +198,19 @@ export default function VideosPage() {
   const credentialMessage = credential
     ? `Olá, ${credential.name.split(' ')[0]}! Seu acesso aos treinamentos:\n${link}\nMatrícula: ${credential.matricula}\nPIN: ${credential.pin}`
     : ''
+
+  // ── Perfil comportamental ──
+  const behaviorByLearner = useMemo(() => new Map(behavior.map(b => [b.learnerId, b])), [behavior])
+
+  const toggleBehavior = () => run('behaviorToggle', async () => {
+    await api('behaviorToggle', { enabled: !behaviorEnabled })
+    await reload()
+  })
+
+  const allowRetake = (l: Learner) => run(`retake:${l.id}`, async () => {
+    await api('behaviorAllowRetake', { learnerId: l.id })
+    await reload()
+  })
 
   // ── Vídeos ──
   function editVideo(v: Video) {
@@ -288,13 +311,14 @@ export default function VideosPage() {
     { id: 'relatorio', label: 'Relatório', icon: BarChart3 },
     { id: 'colaboradores', label: 'Colaboradores', icon: Users },
     { id: 'videos', label: 'Vídeos', icon: PlayCircle },
+    { id: 'comportamento', label: 'Perfil', icon: Sparkles },
   ]
 
   return (
     <div className="p-4 sm:p-8 max-w-6xl mx-auto space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-white flex items-center gap-2"><PlayCircle className="w-5 h-5 text-amber-400"/> Treinamento em vídeo</h1>
-        <p className="text-sm text-slate-400 mt-1">Vídeos com acompanhamento: quanto cada pessoa assistiu, prova com nota de corte e registro de quem concluiu.</p>
+        <h1 className="text-xl font-bold text-white flex items-center gap-2"><PlayCircle className="w-5 h-5 text-amber-400"/> Treinamento e colaboradores</h1>
+        <p className="text-sm text-slate-400 mt-1">Vídeos com acompanhamento e prova, cadastro dos colaboradores e perfil comportamental de cada um.</p>
       </div>
 
       {link && (
@@ -331,10 +355,10 @@ export default function VideosPage() {
         ))}
       </div>
 
-      <div className="flex gap-2 border-b border-slate-800" role="tablist">
+      <div className="flex gap-2 border-b border-slate-800 overflow-x-auto" role="tablist">
         {tabs.map(t => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition ${
+            className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition whitespace-nowrap ${
               tab === t.id ? 'border-amber-500 text-amber-400' : 'border-transparent text-slate-400 hover:text-white'
             }`}>
             <t.icon className="w-4 h-4"/> {t.label}
@@ -463,6 +487,79 @@ export default function VideosPage() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* ── Perfil comportamental ── */}
+      {tab === 'comportamento' && (
+        <div className="space-y-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-white">Avaliação de perfil comportamental (modelo DISC)</p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                {behaviorEnabled
+                  ? 'Ligada: aparece para os colaboradores no mesmo link dos vídeos. Cada um responde uma vez.'
+                  : 'Desligada: os colaboradores não veem a avaliação.'}
+              </p>
+            </div>
+            <button onClick={toggleBehavior} disabled={busy === 'behaviorToggle'} role="switch" aria-checked={behaviorEnabled}
+              className={behaviorEnabled ? btnGhost : btnPrimary}>
+              {busy === 'behaviorToggle' ? <Loader2 className="w-4 h-4 animate-spin"/> : behaviorEnabled ? 'Desligar' : 'Ligar avaliação'}
+            </button>
+          </div>
+
+          {behavior.length > 0 && (
+            <div className="grid grid-cols-4 gap-3">
+              {FACTORS.map(f => (
+                <div key={f} className="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                  <p className={`text-xl font-bold tabular-nums ${FACTOR_INFO[f].text}`}>{behavior.filter(b => b.primary === f && learners.some(l => l.id === b.learnerId && !l.left_at)).length}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{f} · {FACTOR_INFO[f].name}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            {active.length === 0 && <p className="text-sm text-slate-500 text-center py-8">Nenhum colaborador ativo.</p>}
+            {active.map(l => {
+              const b = behaviorByLearner.get(l.id)
+              const open = behaviorOpen === l.id
+              return (
+                <div key={l.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-white"><span className="tabular-nums text-amber-400">{l.matricula}</span> · {l.name}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {b
+                          ? <>Perfil <strong className={FACTOR_INFO[b.primary].text}>{profileLabel(b)}</strong> — {FACTOR_INFO[b.primary].name} · respondido em {b.completedAt.slice(0, 10).split('-').reverse().join('/')}</>
+                          : 'Ainda não respondeu'}
+                      </p>
+                    </div>
+                    {b && (
+                      <div className="flex gap-2">
+                        <button onClick={() => setBehaviorOpen(open ? '' : l.id)} aria-expanded={open} className={btnGhost}>{open ? 'Fechar' : 'Ver perfil'}</button>
+                        {b.retakeAllowed
+                          ? <span className="text-[11px] px-2 py-1.5 rounded-lg border badge-info">Nova avaliação liberada</span>
+                          : <button onClick={() => allowRetake(l)} disabled={!!busy} className={btnGhost}>Liberar nova avaliação</button>}
+                      </div>
+                    )}
+                  </div>
+                  {b && <BehaviorBars scores={b.scores} compact={!open}/>}
+                  {b && open && (
+                    <div className="grid sm:grid-cols-3 gap-4 pt-1">
+                      {([['Pontos fortes', FACTOR_INFO[b.primary].strengths], ['Pontos de atenção', FACTOR_INFO[b.primary].attention], ['Como se comunicar', FACTOR_INFO[b.primary].communicate]] as [string, string[]][]).map(([title, items]) => (
+                        <div key={title}>
+                          <p className="text-xs font-semibold text-white mb-1">{title}</p>
+                          <ul className="space-y-1">{items.map(i => <li key={i} className="text-xs text-slate-400">• {i}</li>)}</ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <p className="text-[11px] text-slate-500 leading-relaxed">{BEHAVIOR_DISCLAIMER} O colaborador também vê o próprio resultado.</p>
         </div>
       )}
 
