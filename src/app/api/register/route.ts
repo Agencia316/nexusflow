@@ -2,6 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 import { verifyKey, isAiProvider, DEFAULT_MODEL, type AiProvider } from '@/lib/ai'
 
+/** Segmentos aceitos no cadastro público ("outro" = qualquer empresa). */
+const SIGNUP_SEGMENTS = ['advocacia', 'solar', 'outro']
+
+function sanitizeBusinessType(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  return value
+    .replace(/[\r\n\t<>{}[\]"'`$\\|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .substring(0, 60)
+}
+
 function generateSlug(name: string): string {
   return name
     .toLowerCase()
@@ -15,11 +27,22 @@ function generateSlug(name: string): string {
 export async function POST(req: NextRequest) {
   const {
     firmName, segment, adminName, adminEmail, adminPassword, solarUf,
-    aiProvider, aiApiKey,
+    aiProvider, aiApiKey, businessType,
   } = await req.json()
 
   if (!firmName || !segment || !adminName || !adminEmail || !adminPassword) {
     return NextResponse.json({ error: 'Todos os campos são obrigatórios.' }, { status: 400 })
+  }
+
+  if (!SIGNUP_SEGMENTS.includes(segment)) {
+    return NextResponse.json({ error: 'Segmento inválido.' }, { status: 400 })
+  }
+
+  // Segmento genérico: o ramo é texto livre, então é obrigatório e saneado
+  // (ele entra no contexto da IA e em telas — nada de quebra de linha/símbolo).
+  const ramo = sanitizeBusinessType(businessType)
+  if (segment === 'outro' && ramo.length < 2) {
+    return NextResponse.json({ error: 'Informe o ramo de atuação da empresa.' }, { status: 400 })
   }
 
   // A chave de IA é opcional no cadastro; o provedor só é lido se ela veio.
@@ -54,6 +77,10 @@ export async function POST(req: NextRequest) {
   // Região da empresa solar (calculadora de orçamento já abre nela).
   if (segment === 'solar' && solarUf) {
     await supabase.from('nf_firms').update({ solar_uf: solarUf }).eq('id', data.firm_id)
+  }
+
+  if (segment === 'outro') {
+    await supabase.from('nf_firms').update({ business_type: ramo }).eq('id', data.firm_id)
   }
 
   // Popular com dados do segmento. Chama a própria instância (origin do request),

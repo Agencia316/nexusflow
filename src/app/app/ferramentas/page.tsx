@@ -91,7 +91,8 @@ export default function FerramentasPage() {
   // Abas exclusivas seguem a firma ATIVA, inclusive para o super-admin: quem
   // opera como cliente deve ver as ferramentas do cliente, não as suas.
   const TABS = useMemo(() => {
-    const base = TABS_BY_SEGMENT[firmSegment] || TABS_BY_SEGMENT.advocacia
+    // Segmento sem ferramentas próprias não herda as de advocacia.
+    const base = TABS_BY_SEGMENT[firmSegment] || []
     return base.filter(t => !t.firmId || t.firmId === firmId)
   }, [firmSegment, firmId])
 
@@ -102,6 +103,13 @@ export default function FerramentasPage() {
 
   const srcOf = (t: Tab) => typeof t.src === 'function' ? t.src(firmId) : t.src
 
+  if (TABS.length === 0) return (
+    <div className="h-full flex items-center justify-center px-6">
+      <p className="text-sm text-slate-500 text-center max-w-sm">
+        Ainda não há ferramentas específicas para o segmento da sua empresa.
+      </p>
+    </div>
+  )
   if (!active) return null
   const current = TABS.find(t => t.id === active) || TABS[0]
 

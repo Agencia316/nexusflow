@@ -51,6 +51,16 @@ const SEGMENTS = [
     items: ['Em desenvolvimento'],
     disabled: true,
   },
+  {
+    id: 'outro',
+    label: 'Outro segmento',
+    icon: Building2,
+    color: 'border-teal-500/40 bg-teal-500/5 text-teal-400',
+    activeColor: 'border-teal-500 bg-teal-500/15 text-teal-300',
+    desc: 'Qualquer empresa — comércio, serviços, clínica, imobiliária, indústria e mais',
+    items: ['Categorias e cargos básicos', 'Modelos de processo e atendimento', 'Código de conduta para assinatura', 'Trilha de boas-vindas com quiz', 'Você adapta tudo depois'],
+    wide: true,
+  },
 ]
 
 type Step = 'segment' | 'info' | 'ia' | 'success'
@@ -64,6 +74,7 @@ export default function CadastroPage() {
   const [segment, setSegment] = useState('')
   const [firmName, setFirmName] = useState('')
   const [solarUf, setSolarUf] = useState('')
+  const [businessType, setBusinessType] = useState('')
   const [adminName, setAdminName] = useState('')
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
@@ -82,6 +93,10 @@ export default function CadastroPage() {
       setError('Preencha todos os campos.')
       return
     }
+    if (segment === 'outro' && businessType.trim().length < 2) {
+      setError('Informe o ramo de atuação da empresa.')
+      return
+    }
     setError('')
     setStep('ia')
   }
@@ -90,6 +105,10 @@ export default function CadastroPage() {
   async function handleSubmit(skipAi = false) {
     if (!firmName.trim() || !adminName.trim() || !adminEmail.trim() || !adminPassword.trim()) {
       setError('Preencha todos os campos.')
+      return
+    }
+    if (segment === 'outro' && businessType.trim().length < 2) {
+      setError('Informe o ramo de atuação da empresa.')
       return
     }
     setLoading(true)
@@ -101,6 +120,7 @@ export default function CadastroPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firmName, segment, adminName, adminEmail, adminPassword, solarUf,
+          businessType: segment === 'outro' ? businessType.trim() : '',
           // Chave vazia = "configurar depois": a firma nasce com a IA desligada.
           aiProvider, aiApiKey: skipAi ? '' : aiApiKey.trim(),
         }),
@@ -178,7 +198,7 @@ export default function CadastroPage() {
                 return (
                   <button key={seg.id} onClick={() => !seg.disabled && setSegment(seg.id)}
                     disabled={seg.disabled}
-                    className={`p-4 rounded-xl border text-left transition relative ${
+                    className={`p-4 rounded-xl border text-left transition relative ${(seg as any).wide ? 'col-span-2 ' : ''}${
                       seg.disabled ? 'opacity-40 cursor-not-allowed border-slate-800 bg-slate-900/50' :
                       isActive ? seg.activeColor : seg.color + ' hover:opacity-90'
                     }`}>
@@ -209,7 +229,7 @@ export default function CadastroPage() {
                 <div>
                   <p className="text-sm text-amber-400 font-medium">Configuração automática para {selectedSegment?.label}</p>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Ao criar sua empresa, o sistema vai popular automaticamente: categorias, documentos, trilhas de treinamento e quizzes específicos para o seu segmento.
+                    Ao criar sua empresa, o sistema vai popular automaticamente: categorias, documentos, trilhas de treinamento e quizzes {segment === 'outro' ? 'básicos, prontos para você adaptar ao seu negócio.' : 'específicos para o seu segmento.'}
                   </p>
                 </div>
               </div>
@@ -239,10 +259,23 @@ export default function CadastroPage() {
                 <div className="relative">
                   <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"/>
                   <input value={firmName} onChange={e => setFirmName(e.target.value)}
-                    placeholder="Ex: Climadek Energia Solar"
+                    placeholder={segment === 'solar' ? 'Ex: Climadek Energia Solar' : segment === 'outro' ? 'Ex: Padaria Bom Dia' : 'Ex: Silva Advocacia'}
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500 transition"/>
                 </div>
               </div>
+
+              {segment === 'outro' && (
+                <div>
+                  <label className="text-xs font-medium text-slate-400 block mb-1.5">Ramo de atuação *</label>
+                  <div className="relative">
+                    <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"/>
+                    <input value={businessType} onChange={e => setBusinessType(e.target.value)} maxLength={60}
+                      placeholder="Ex: clínica odontológica, imobiliária, restaurante"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500 transition"/>
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-1.5">Usado para o assistente de IA responder no contexto do seu negócio.</p>
+                </div>
+              )}
 
               {segment === 'solar' && (
                 <div>
