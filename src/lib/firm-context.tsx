@@ -143,6 +143,8 @@ export function segmentLabel(segment?: string): string {
       return 'energia solar fotovoltaica'
     case 'advocacia':
       return 'advocacia'
+    case 'rh':
+      return 'RH e gestão de pessoas'
     case 'outro':
       return 'outro segmento'
     default:
@@ -157,6 +159,8 @@ export function segmentIcon(segment?: string | null): string {
       return '☀️'
     case 'advocacia':
       return '⚖️'
+    case 'rh':
+      return '👥'
     default:
       return '🏢'
   }
