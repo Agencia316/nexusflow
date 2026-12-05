@@ -71,7 +71,7 @@ export default function SlugLoginPage() {
 
   // Cor de destaque da firma (padrão amber)
   const accent = firm?.accent_color || '#d4a017'
-  const segmentIcon = firm?.segment === 'solar' ? '☀️' : '⚖️'
+  const segmentIcon = firm?.segment === 'solar' ? '☀️' : firm?.segment === 'advocacia' ? '⚖️' : firm?.segment === 'rh' ? '👥' : '🏢'
 
   if (loadingFirm) return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center">

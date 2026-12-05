@@ -10,13 +10,18 @@ export type FirmAiContext = {
 
 const SEGMENT_CONTEXT: Record<string, string> = {
   solar: 'empresa de energia solar fotovoltaica — vendas, instalação, projetos, financiamento, pós-venda',
+  rh: 'área de RH e gestão de pessoas — recrutamento e seleção, integração de novos colaboradores, avaliação de desempenho, feedback, políticas internas',
   advocacia: 'escritório de advocacia previdenciária — Auxílio-Acidente INSS, B-36, B-94, critérios J1-J5, SDR, Closer',
 }
 
 const FALLBACK_SEGMENT_CONTEXT = 'empresa — documentação operacional, processos internos e atendimento'
 
-export function segmentContextFor(segment?: string | null): string {
-  return (segment && SEGMENT_CONTEXT[segment]) || FALLBACK_SEGMENT_CONTEXT
+export function segmentContextFor(segment?: string | null, businessType?: string | null): string {
+  if (segment && SEGMENT_CONTEXT[segment]) return SEGMENT_CONTEXT[segment]
+  // Segmento genérico: o ramo informado no cadastro vira a especialidade.
+  const ramo = (businessType || '').trim()
+  if (ramo) return `empresa do ramo de ${ramo} — documentação operacional, processos internos e atendimento`
+  return FALLBACK_SEGMENT_CONTEXT
 }
 
 /**
@@ -70,7 +75,7 @@ export async function getFirmAiContext(firmId?: string | null): Promise<FirmAiCo
 
   const { data: firm } = await supabaseAdmin
     .from('nf_firms')
-    .select('name, segment')
+    .select('name, segment, business_type')
     .eq('id', firmId)
     .maybeSingle()
 
@@ -78,7 +83,7 @@ export async function getFirmAiContext(firmId?: string | null): Promise<FirmAiCo
     return { firmContext: '', segmentContext: FALLBACK_SEGMENT_CONTEXT }
   }
 
-  const segmentContext = segmentContextFor(firm.segment)
+  const segmentContext = segmentContextFor(firm.segment, firm.business_type)
   return {
     firmContext: `${firm.name} — ${segmentContext}`,
     segmentContext,

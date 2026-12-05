@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useFirm, segmentLabel } from '@/lib/firm-context'
+import { useFirm, segmentLabel, segmentIcon } from '@/lib/firm-context'
 import { Building2, Check, ChevronDown, Eye, RotateCcw, Search } from 'lucide-react'
 
 /**
@@ -99,7 +99,7 @@ export default function FirmSwitcher() {
                   <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-xs ${
                     active ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-500'
                   }`}>
-                    {f.segment === 'solar' ? '☀️' : '⚖️'}
+                    {segmentIcon(f.segment)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className={`text-xs font-medium truncate ${active ? 'text-amber-300' : 'text-slate-300'}`}>{f.name}</p>

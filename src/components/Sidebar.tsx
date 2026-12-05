@@ -3,14 +3,14 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { getUser, logout } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
-import { useFirm } from '@/lib/firm-context'
+import { useFirm, SEGMENTS_WITH_TOOLS } from '@/lib/firm-context'
 import FirmSwitcher from '@/components/FirmSwitcher'
 import ThemeToggle from '@/components/ThemeToggle'
 import {
   LayoutDashboard, FileText, Plus, MessageSquareText,
   GraduationCap, BarChart3, Users, LogOut, BookOpen,
   ChevronRight, Wrench, Shield, Bell, Library, Settings,
-  Building2, Menu, X, ClipboardList, KeyRound, ScrollText
+  Building2, Menu, X, ClipboardList, KeyRound
 } from 'lucide-react'
 
 // managerOnly = admin + editor | adminOnly = admin only | superOnly = super-admin (Três16)
@@ -23,8 +23,7 @@ const nav = [
   { label: 'Novo Documento',       href: '/app/docs/new',     icon: Plus, sub: true, managerOnly: true },
   { label: 'Modelos',              href: '/app/templates',    icon: Library, sub: true },
   { label: 'DocuChat (IA)',        href: '/app/chat',         icon: MessageSquareText },
-  { label: 'Ferramentas',          href: '/app/ferramentas',  icon: Wrench },
-  { label: 'Contratos',            href: '/app/contratos',    icon: ScrollText },
+  { label: 'Ferramentas',          href: '/app/ferramentas',  icon: Wrench, toolsOnly: true },
   { label: 'Propostas',            href: '/app/orcamentos',   icon: ClipboardList, solarOnly: true },
   { label: 'Relatórios',           href: '/app/reports',      icon: BarChart3, managerOnly: true },
   { label: 'Equipe',               href: '/app/team',         icon: Users },
@@ -84,6 +83,8 @@ export default function Sidebar() {
     if (item.adminOnly && user?.role !== 'admin') return false
     if ((item as any).managerOnly && user?.role !== 'admin' && user?.role !== 'editor') return false
     if ((item as any).solarOnly && firmSegment !== 'solar') return false
+    // Só os segmentos com ferramentas embutidas veem a aba.
+    if ((item as any).toolsOnly && !SEGMENTS_WITH_TOOLS.includes(firmSegment)) return false
     return true
   })
 
