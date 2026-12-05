@@ -17,6 +17,21 @@ const CATEGORIES: Record<string, any[]> = {
     { name: 'Políticas e RH', icon: '📋', color: '#10b981', sort_order: 4 },
     { name: 'Onboarding', icon: '🎓', color: '#ef4444', sort_order: 5 },
   ],
+  rh: [
+    { name: 'Recrutamento e Seleção', icon: '🔎', color: '#8b5cf6', sort_order: 1 },
+    { name: 'Integração (Onboarding)', icon: '🎓', color: '#10b981', sort_order: 2 },
+    { name: 'Avaliação e Desenvolvimento', icon: '📈', color: '#3b82f6', sort_order: 3 },
+    { name: 'Políticas Internas', icon: '📋', color: '#f59e0b', sort_order: 4 },
+    { name: 'Rotinas de RH', icon: '⚙️', color: '#ef4444', sort_order: 5 },
+  ],
+  // Genérico: qualquer empresa. É também o fallback de segmento desconhecido.
+  outro: [
+    { name: 'Processos Operacionais', icon: '⚙️', color: '#3b82f6', sort_order: 1 },
+    { name: 'Atendimento ao Cliente', icon: '💬', color: '#10b981', sort_order: 2 },
+    { name: 'Vendas', icon: '💰', color: '#f59e0b', sort_order: 3 },
+    { name: 'Políticas Internas', icon: '📋', color: '#8b5cf6', sort_order: 4 },
+    { name: 'Onboarding', icon: '🎓', color: '#ef4444', sort_order: 5 },
+  ],
 }
 
 // Documentos por segmento
@@ -116,6 +131,84 @@ const DOCS: Record<string, any[]> = {
       content: `# Onboarding — Técnico Instalador\n\n## Bem-vindo(a)!\nVocê é responsável pela qualidade da instalação. Uma instalação bem feita gera indicações. Uma mal feita gera problema por anos.\n\n## Sua missão\n1. Instalar o sistema dentro das normas ABNT\n2. Documentar toda a instalação com fotos\n3. Treinar o cliente no uso do sistema\n\n## Leia nesta ordem\n1. 📄 Processo de Instalação — Passo a Passo\n2. 📄 Checklist de Visita Técnica\n3. 📄 Documentação do Projeto Elétrico\n4. 📄 Política de Garantia e Pós-Venda\n5. 📄 Código de Conduta\n\n## Equipamentos e EPIs obrigatórios\n- Cinto de segurança + talabarte\n- Capacete com jugular\n- Luvas isolantes classe 00\n- Calçado de segurança com solado isolante\n- Kit de ferramentas (chaves, alicate, multímetro)\n\n## Regra de ouro\nNunca improvisar. Se o projeto não está claro, ligue para o engenheiro ANTES de agir.\n\n## Metas de qualidade\n- Zero instalações fora da norma ABNT\n- 100% das instalações com fotos documentadas\n- Prazo de instalação: máximo 3 dias úteis`,
     },
   ],
+  rh: [
+    {
+      cat: 0, title: 'Processo de Recrutamento e Seleção',
+      tags: ['recrutamento','seleção','processo'],
+      requires_reading: true,
+      content: `# Processo de Recrutamento e Seleção\n\n## Etapa 1 — Abertura da vaga\n- O gestor solicita a vaga com: cargo, motivo (aumento de quadro ou substituição), faixa salarial e prazo\n- O RH valida a descrição do cargo e os requisitos obrigatórios e desejáveis\n\n## Etapa 2 — Divulgação\n- Divulgar primeiro internamente\n- Depois nos canais externos definidos pela empresa\n- O anúncio informa atividades, requisitos, jornada e local de trabalho\n\n## Etapa 3 — Triagem\n- Comparar cada currículo com os requisitos obrigatórios\n- Registrar o motivo de cada reprovação\n\n## Etapa 4 — Entrevistas\n1. Entrevista com o RH (perfil e valores)\n2. Entrevista com o gestor (técnica e rotina)\n3. Teste prático, quando o cargo exigir\n\n## Etapa 5 — Decisão e proposta\n- Gestor e RH decidem juntos, com base nos mesmos critérios para todos\n- A proposta é feita por escrito: cargo, salário, benefícios e data de início\n\n## Etapa 6 — Retorno aos candidatos\nTodo candidato entrevistado recebe um retorno, aprovado ou não.\n\n## Regras\n- Critérios iguais para todos os candidatos da mesma vaga\n- Nenhuma pergunta sobre religião, estado civil, filhos, saúde ou orientação pessoal\n- Dados de candidatos são usados só para o processo seletivo`,
+    },
+    {
+      cat: 0, title: 'Roteiro de Entrevista por Competências',
+      tags: ['entrevista','roteiro','competências'],
+      requires_reading: true,
+      content: `# Roteiro de Entrevista por Competências\n\n## Antes da entrevista\n- Releia o currículo e a descrição do cargo\n- Escolha de 3 a 5 competências essenciais para a vaga\n- Prepare as mesmas perguntas para todos os candidatos\n\n## Abertura (5 min)\n- Apresente-se e explique como será a conversa\n- Fale brevemente da empresa e da vaga\n\n## Perguntas por competência\nPeça exemplos reais, não opiniões. Use a estrutura **Situação → Ação → Resultado**.\n\n**Trabalho em equipe**\n> "Conte uma situação em que você discordou de um colega. O que fez e como terminou?"\n\n**Organização**\n> "Fale de uma semana em que tinha mais tarefas do que tempo. Como decidiu o que fazer primeiro?"\n\n**Resolução de problemas**\n> "Descreva um problema que você resolveu sem ter todas as informações."\n\n**Aprendizado**\n> "Qual foi a última coisa que precisou aprender rápido? Como fez?"\n\n## Encerramento\n- Abra espaço para perguntas do candidato\n- Informe as próximas etapas e o prazo de retorno\n\n## Depois da entrevista\n- Registre as respostas logo em seguida\n- Dê uma nota por competência, com a evidência que a justifica\n\n## Não perguntar\nReligião, estado civil, planos de ter filhos, saúde, idade ou qualquer tema sem relação com o trabalho.`,
+    },
+    {
+      cat: 1, title: 'Plano de Integração — 30, 60 e 90 Dias',
+      tags: ['onboarding','integração','novos colaboradores'],
+      requires_reading: true,
+      content: `# Plano de Integração — 30, 60 e 90 Dias\n\n## Antes do primeiro dia\n- [ ] Posto de trabalho, equipamentos e acessos prontos\n- [ ] Gestor e equipe avisados da chegada\n- [ ] Um colega definido como padrinho ou madrinha\n\n## Primeiro dia\n- Boas-vindas do gestor e apresentação da equipe\n- Entrega de equipamentos e acessos\n- Explicação de horários, intervalos e a quem recorrer\n- Início das leituras obrigatórias desta plataforma\n\n## Até 30 dias — Conhecer\n- Concluir as trilhas de treinamento obrigatórias\n- Acompanhar um colega nas rotinas do cargo\n- Conversa de alinhamento com o gestor ao fim de cada semana\n\n## Até 60 dias — Praticar\n- Assumir as tarefas do cargo com acompanhamento\n- Receber o primeiro feedback formal\n- Combinar com o gestor o que precisa melhorar\n\n## Até 90 dias — Entregar\n- Trabalhar com autonomia nas rotinas principais\n- Conversa de fechamento da integração com gestor e RH\n\n## Responsáveis\n| Quem | O quê |\n|---|---|\n| RH | Prepara a chegada e acompanha os marcos |\n| Gestor | Define tarefas, dá feedback e avalia |\n| Padrinho/Madrinha | Apoia no dia a dia |\n| Colaborador | Conclui as trilhas e pede ajuda quando precisar |`,
+    },
+    {
+      cat: 2, title: 'Avaliação de Desempenho — Como Funciona',
+      tags: ['avaliação','desempenho','gestão'],
+      requires_reading: true,
+      content: `# Avaliação de Desempenho — Como Funciona\n\n## Objetivo\nDeixar claro o que se espera de cada pessoa, reconhecer o que vai bem e combinar o que precisa melhorar.\n\n## Ciclo\n1. **Combinar metas** — gestor e colaborador definem as entregas do período\n2. **Acompanhar** — conversas curtas e frequentes ao longo do ciclo\n3. **Autoavaliação** — o colaborador avalia o próprio período\n4. **Avaliação do gestor** — com exemplos concretos\n5. **Conversa de feedback** — os dois comparam as avaliações\n6. **Plano de desenvolvimento** — próximos passos combinados\n\n## Critérios\n| Critério | O que observar |\n|---|---|\n| Entregas | Cumpriu o combinado, no prazo e com qualidade |\n| Colaboração | Ajuda a equipe e compartilha informação |\n| Responsabilidade | Assume o que faz e avisa problemas cedo |\n| Aprendizado | Busca melhorar e aplica o que aprende |\n\n## Escala\n1. Abaixo do esperado\n2. Parcialmente dentro do esperado\n3. Dentro do esperado\n4. Acima do esperado\n\n## Regras\n- Toda nota precisa de um exemplo que a justifique\n- A avaliação considera o período inteiro, não só as últimas semanas\n- O resultado é conversado pessoalmente, nunca só enviado por escrito`,
+    },
+    {
+      cat: 2, title: 'Feedback e Plano de Desenvolvimento Individual',
+      tags: ['feedback','pdi','desenvolvimento'],
+      requires_reading: true,
+      content: `# Feedback e Plano de Desenvolvimento Individual (PDI)\n\n## Como dar feedback\nUse a estrutura **Situação → Comportamento → Impacto**:\n\n> "Na reunião de ontem (situação), você apresentou os números já conferidos (comportamento), e isso evitou retrabalho da equipe (impacto)."\n\n## Boas práticas\n- Fale logo depois do fato, não meses depois\n- Feedback de melhoria é dado em particular\n- Descreva o que a pessoa fez, não o que ela "é"\n- Termine combinando o próximo passo\n\n## Como receber feedback\n- Ouça até o fim, sem se justificar\n- Peça um exemplo se não ficou claro\n- Agradeça e diga o que pretende fazer\n\n## Plano de Desenvolvimento Individual\nPreencha junto com o gestor depois da avaliação:\n\n| O que desenvolver | Como | Até quando | Como saberemos |\n|---|---|---|---|\n| Ex: organização de prazos | Usar agenda semanal de tarefas | 60 dias | Entregas no prazo por 2 meses |\n\n## Acompanhamento\nO gestor revisa o PDI com o colaborador a cada conversa de acompanhamento.`,
+    },
+    {
+      cat: 3, title: 'Código de Conduta',
+      tags: ['conduta','política','rh'],
+      requires_reading: true, requires_signature: true,
+      content: `# Código de Conduta\n\n## Nossos compromissos\n1. **Respeito** — com colegas, clientes e fornecedores\n2. **Honestidade** — nas informações, nos registros e nos prazos\n3. **Responsabilidade** — cumprir o combinado e avisar cedo quando não for possível\n4. **Sigilo** — dados de pessoas e da empresa não saem da empresa\n\n## No dia a dia\n- Cumprir a jornada e registrar o ponto corretamente\n- Cuidar dos equipamentos e do ambiente de trabalho\n- Usar os canais oficiais da empresa para assuntos de trabalho\n- Pedir ajuda quando tiver dúvida, antes de agir\n\n## Não é aceito\n- Assédio moral ou sexual\n- Discriminação de qualquer tipo\n- Compartilhar senhas, acessos ou dados pessoais de colegas\n- Usar informações da empresa em benefício próprio\n\n## Como relatar um problema\nProcure seu gestor ou o RH. O relato é tratado com sigilo e ninguém pode ser punido por relatar de boa-fé.`,
+    },
+    {
+      cat: 4, title: 'Rotinas de RH — Férias, Ausências e Desligamento',
+      tags: ['rotinas','férias','ausências','desligamento'],
+      requires_reading: false,
+      content: `# Rotinas de RH — Férias, Ausências e Desligamento\n\nEste documento descreve o fluxo interno. Prazos e direitos seguem a legislação e a convenção coletiva aplicáveis — confirme sempre com o RH ou a contabilidade.\n\n## Férias\n1. O colaborador combina o período com o gestor\n2. O gestor confirma que a equipe fica coberta e envia ao RH\n3. O RH registra, confere o período aquisitivo e formaliza o aviso\n4. O gestor organiza a passagem das tarefas antes da saída\n\n## Ausências e atrasos\n- Avise o gestor antes do início da jornada, sempre que possível\n- Entregue o atestado ou comprovante ao RH no prazo definido pela empresa\n- Ausência sem aviso é registrada e conversada com o gestor\n\n## Mudança de dados\nEndereço, telefone, conta bancária e dependentes: informe o RH assim que mudar.\n\n## Desligamento\n1. Gestor e RH alinham a decisão e a data\n2. A conversa é feita pessoalmente, pelo gestor, com o RH presente\n3. O RH conduz a documentação e os prazos legais\n4. Checklist de saída: devolução de equipamentos, crachá e encerramento de acessos\n5. Entrevista de desligamento, quando a pessoa aceitar\n\n## Entrevista de desligamento\n- O que funcionava bem?\n- O que fez você decidir sair (ou o que poderia ter sido diferente)?\n- O que recomendaria melhorar na área?`,
+    },
+  ],
+
+  // Genérico: modelos neutros, escritos para o dono adaptar ao próprio negócio.
+  outro: [
+    {
+      cat: 0, title: 'Como Documentar um Processo — Modelo Padrão',
+      tags: ['processo','modelo','padrão'],
+      requires_reading: true,
+      content: `# Como Documentar um Processo — Modelo Padrão\n\nUse este modelo para registrar qualquer rotina da empresa. Um processo bem escrito permite que outra pessoa execute a tarefa sem precisar perguntar.\n\n## 1. Objetivo\nO que este processo entrega e por que ele existe.\n\n## 2. Responsável\nQuem executa e quem responde pelo resultado.\n\n## 3. Quando acontece\nGatilho (ex: novo pedido, início do mês) e frequência.\n\n## 4. Passo a passo\n1. Primeiro passo, com o verbo no início\n2. Segundo passo\n3. Terceiro passo\n\n## 5. Ferramentas e acessos\nSistemas, planilhas e senhas necessárias (nunca escreva a senha aqui — indique onde ela fica).\n\n## 6. Erros comuns\nO que costuma dar errado e como resolver.\n\n## 7. Indicador\nComo saber se o processo foi bem feito (prazo, qualidade, quantidade).\n\n## Boas práticas\n- Um processo por documento\n- Frases curtas e diretas\n- Revise sempre que a rotina mudar`,
+    },
+    {
+      cat: 1, title: 'Padrão de Atendimento ao Cliente',
+      tags: ['atendimento','cliente','padrão'],
+      requires_reading: true,
+      content: `# Padrão de Atendimento ao Cliente\n\n## Princípios\n1. **Rapidez** — responder todo contato no mesmo dia útil\n2. **Clareza** — explicar sem jargão e confirmar se o cliente entendeu\n3. **Responsabilidade** — quem atende acompanha até resolver ou passar adiante\n\n## Roteiro de atendimento\n1. Cumprimente e se apresente pelo nome\n2. Ouça o pedido até o fim, sem interromper\n3. Repita com suas palavras para confirmar o que foi pedido\n4. Diga o que será feito e em quanto tempo\n5. Registre o atendimento no sistema da empresa\n6. Retorne no prazo combinado, mesmo que ainda não tenha a solução\n\n## Quando o cliente reclama\n- Agradeça por avisar e não discuta\n- Peça desculpas pelo transtorno\n- Proponha uma solução ou um prazo para dar retorno\n- Avise o responsável se não puder resolver sozinho\n\n## O que nunca fazer\n- Prometer prazo que não depende de você\n- Deixar o cliente sem resposta\n- Falar mal de colegas ou de outros clientes`,
+    },
+    {
+      cat: 2, title: 'Roteiro de Vendas — Do Primeiro Contato ao Fechamento',
+      tags: ['vendas','roteiro','comercial'],
+      requires_reading: true,
+      content: `# Roteiro de Vendas — Do Primeiro Contato ao Fechamento\n\n## Etapa 1 — Primeiro contato\n- Responda o interessado o mais rápido possível\n- Apresente-se e pergunte como pode ajudar\n\n## Etapa 2 — Entender a necessidade\nPerguntas que ajudam:\n1. O que você está buscando resolver?\n2. Para quando precisa?\n3. Já usou algo parecido antes?\n\n## Etapa 3 — Apresentar a solução\n- Mostre apenas o que resolve o problema que o cliente contou\n- Explique o benefício antes do preço\n\n## Etapa 4 — Proposta\n- Envie por escrito: o que está incluído, valor, forma de pagamento e prazo\n- Combine uma data para retorno\n\n## Etapa 5 — Fechamento\n- Confirme os dados e registre a venda\n- Explique os próximos passos\n\n## Objeções comuns\n\n**"Está caro"** → Volte ao problema que será resolvido e compare com o custo de não resolver.\n\n**"Vou pensar"** → Pergunte o que falta para decidir e combine uma data de retorno.\n\n**"Vou ver com outra pessoa"** → Ofereça enviar um resumo por escrito para facilitar a conversa.`,
+    },
+    {
+      cat: 3, title: 'Código de Conduta',
+      tags: ['conduta','política','rh'],
+      requires_reading: true, requires_signature: true,
+      content: `# Código de Conduta\n\n## Nossos compromissos\n1. **Respeito** — com clientes, colegas e fornecedores\n2. **Honestidade** — não prometer o que não podemos cumprir\n3. **Responsabilidade** — cumprir prazos e avisar com antecedência quando não for possível\n4. **Sigilo** — informações de clientes e da empresa não saem da empresa\n\n## No dia a dia\n- Cumprir os horários combinados\n- Cuidar dos equipamentos e do ambiente de trabalho\n- Registrar o trabalho nos sistemas da empresa\n- Pedir ajuda quando tiver dúvida, antes de agir\n\n## Não é aceito\n- Discriminação ou assédio de qualquer tipo\n- Uso de dados de clientes para fins pessoais\n- Compartilhar senhas ou acessos\n\n## Dúvidas e denúncias\nProcure seu gestor ou a administração da empresa.`,
+    },
+    {
+      cat: 4, title: 'Boas-vindas — Primeiros Passos na Empresa',
+      tags: ['onboarding','boas-vindas','treinamento'],
+      requires_reading: true,
+      content: `# Boas-vindas — Primeiros Passos na Empresa\n\n## Bem-vindo(a)!\nEsta base reúne os processos, padrões e políticas da empresa. Sempre que tiver uma dúvida, procure aqui primeiro.\n\n## Sua primeira semana\n1. Conheça a equipe e quem é seu gestor direto\n2. Receba seus acessos aos sistemas\n3. Leia os documentos obrigatórios\n4. Acompanhe um colega na rotina antes de assumir sozinho\n\n## Leia nesta ordem\n1. 📄 Código de Conduta\n2. 📄 Padrão de Atendimento ao Cliente\n3. 📄 Como Documentar um Processo\n\n## Como usar esta plataforma\n- **Base de Conhecimento** — todos os documentos da empresa\n- **Treinamentos** — trilhas com leitura e quiz\n- **DocuChat** — tire dúvidas sobre os documentos com a IA\n\n## Dica\nAnote o que não estiver claro e avise seu gestor. Isso ajuda a melhorar os documentos para quem chegar depois.`,
+    },
+  ],
 }
 
 // Trilhas de treinamento por segmento
@@ -160,6 +253,40 @@ const TRAINING_PATHS: Record<string, any[]> = {
       steps: [0, 6],
     },
   ],
+  rh: [
+    {
+      title: 'Integração de Novos Colaboradores',
+      description: 'Trilha obrigatória para quem está chegando: plano de integração, conduta e rotinas de RH.',
+      target_role: 'member',
+      steps: [2, 5, 6],
+    },
+    {
+      title: 'Formação de Gestores',
+      description: 'Trilha para líderes: avaliação de desempenho, feedback e entrevista por competências.',
+      target_role: 'member',
+      steps: [3, 4, 1],
+    },
+    {
+      title: 'Equipe de RH — Recrutamento',
+      description: 'Trilha para o time de RH: processo seletivo, entrevista e integração.',
+      target_role: 'member',
+      steps: [0, 1, 2],
+    },
+  ],
+  outro: [
+    {
+      title: 'Boas-vindas à Empresa',
+      description: 'Trilha inicial para toda a equipe: primeiros passos, conduta e padrão de atendimento.',
+      target_role: 'member',
+      steps: [4, 3, 1],
+    },
+    {
+      title: 'Atendimento e Vendas',
+      description: 'Trilha para quem fala com clientes: atendimento, roteiro de vendas e registro de processos.',
+      target_role: 'member',
+      steps: [1, 2, 0],
+    },
+  ],
 }
 
 // Quizzes por segmento e step
@@ -178,6 +305,22 @@ const QUIZZES: Record<string, any[]> = {
     { q: 'Em quantos dias a concessionária deve analisar o projeto após protocolo?', opts: ['7 dias','15 dias','30 dias','60 dias'], a: 2 },
     { q: 'O que o técnico deve fazer se o projeto não estiver claro antes de instalar?', opts: ['Improvisar com bom senso','Aguardar o cliente resolver','Ligar para o engenheiro antes de agir','Instalar e ajustar depois'], a: 2 },
   ],
+  rh: [
+    { q: 'Ao perceber que não vai cumprir um prazo combinado, o que fazer?', opts: ['Esperar o prazo vencer','Avisar o gestor com antecedência','Entregar incompleto sem avisar','Passar a tarefa a um colega sem falar'], a: 1 },
+    { q: 'Qual estrutura é recomendada para dar feedback?', opts: ['Elogio → crítica → elogio','Situação → Comportamento → Impacto','Opinião → conselho → cobrança','Erro → culpado → punição'], a: 1 },
+    { q: 'A quem recorrer para relatar assédio ou discriminação?', opts: ['A ninguém, para evitar problemas','Às redes sociais','Ao gestor ou ao RH, com sigilo','Apenas a colegas próximos'], a: 2 },
+    { q: 'Em uma avaliação de desempenho, o que toda nota precisa ter?', opts: ['A aprovação dos colegas','Um exemplo concreto que a justifique','A mesma nota do ciclo anterior','Uma média com a equipe'], a: 1 },
+    { q: 'Qual tipo de pergunta NÃO deve ser feita em uma entrevista de emprego?', opts: ['Sobre experiências anteriores','Sobre como resolveu um problema','Sobre planos de ter filhos','Sobre disponibilidade de horário'], a: 2 },
+    { q: 'No plano de integração, o que se espera até os 90 dias?', opts: ['Conhecer só a própria mesa','Trabalhar com autonomia nas rotinas principais','Ser promovido','Avaliar o gestor'], a: 1 },
+    { q: 'Na entrevista por competências, o que se pede ao candidato?', opts: ['Opiniões gerais sobre o mercado','Exemplos reais de situações vividas','Uma redação','Referências pessoais'], a: 1 },
+  ],
+  outro: [
+    { q: 'Ao receber um contato de cliente, qual é o prazo padrão de resposta?', opts: ['No mesmo dia útil','Em até uma semana','Quando sobrar tempo','Só se o cliente insistir'], a: 0 },
+    { q: 'O que fazer quando você não consegue resolver o pedido do cliente sozinho?', opts: ['Ignorar o pedido','Prometer um prazo qualquer','Avisar o responsável e dar retorno ao cliente','Pedir para o cliente ligar depois'], a: 2 },
+    { q: 'Onde ficam os processos e políticas da empresa?', opts: ['Na memória de cada um','Na Base de Conhecimento','Em conversas de WhatsApp','Não ficam registrados'], a: 1 },
+    { q: 'Qual atitude NÃO é aceita pelo Código de Conduta?', opts: ['Pedir ajuda quando tem dúvida','Compartilhar senhas ou acessos','Registrar o trabalho no sistema','Avisar atrasos com antecedência'], a: 1 },
+    { q: 'Diante da objeção "vou pensar", o que o roteiro de vendas orienta?', opts: ['Dar desconto imediatamente','Encerrar o contato','Perguntar o que falta para decidir e combinar um retorno','Insistir até o cliente fechar'], a: 2 },
+  ],
 }
 
 export async function POST(req: NextRequest) {
@@ -187,10 +330,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'firmId e segment são obrigatórios' }, { status: 400 })
   }
 
-  const cats = CATEGORIES[segment] || CATEGORIES.advocacia
-  const docs = DOCS[segment] || DOCS.advocacia
-  const paths = TRAINING_PATHS[segment] || TRAINING_PATHS.advocacia
-  const quizzes = QUIZZES[segment] || QUIZZES.advocacia
+  // Segmento sem pacote próprio recebe o conteúdo genérico (nunca o de advocacia).
+  const cats = CATEGORIES[segment] || CATEGORIES.outro
+  const docs = DOCS[segment] || DOCS.outro
+  const paths = TRAINING_PATHS[segment] || TRAINING_PATHS.outro
+  const quizzes = QUIZZES[segment] || QUIZZES.outro
 
   try {
   
@@ -210,8 +354,23 @@ export async function POST(req: NextRequest) {
       { name: 'Coordenador Técnico',  access_level: 'editor', is_default: false, sort_order: 4 },
       { name: 'Analista de Projetos', access_level: 'editor', is_default: false, sort_order: 5 },
     ],
+    rh: [
+      { name: 'Gestor de RH',          access_level: 'admin',  is_default: false, sort_order: 1 },
+      { name: 'Analista de RH',        access_level: 'editor', is_default: false, sort_order: 2 },
+      { name: 'Recrutador',            access_level: 'editor', is_default: false, sort_order: 3 },
+      { name: 'Líder de Equipe',       access_level: 'member', is_default: false, sort_order: 4 },
+      { name: 'Colaborador',           access_level: 'member', is_default: true,  sort_order: 5 },
+    ],
+    outro: [
+      { name: 'Diretor / Sócio',       access_level: 'admin',  is_default: false, sort_order: 1 },
+      { name: 'Gestor',                access_level: 'admin',  is_default: false, sort_order: 2 },
+      { name: 'Colaborador',           access_level: 'member', is_default: true,  sort_order: 3 },
+      { name: 'Atendimento',           access_level: 'member', is_default: false, sort_order: 4 },
+      { name: 'Vendas',                access_level: 'member', is_default: false, sort_order: 5 },
+      { name: 'Administrativo',        access_level: 'editor', is_default: false, sort_order: 6 },
+    ],
   }
-  const segmentRoles = ROLES[segment] || ROLES.advocacia
+  const segmentRoles = ROLES[segment] || ROLES.outro
   await supabase.from('nf_roles').insert(
     segmentRoles.map(r => ({ ...r, firm_id: firmId, segment }))
   )

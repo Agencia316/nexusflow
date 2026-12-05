@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   BookOpen, Sparkles, GraduationCap, MessageSquareText, FileText,
-  Scale, Sun, Calculator, Users, ArrowRight, CheckCircle2, Loader2,
+  Scale, Sun, Calculator, Users, Building2, ArrowRight, CheckCircle2, Loader2,
   Zap, ShieldCheck, LogIn,
 } from 'lucide-react'
 
@@ -18,11 +18,12 @@ const SEGMENTS = [
   { icon: Scale, label: 'Advocacia Previdenciária', color: 'text-blue-400', ready: true },
   { icon: Sun, label: 'Energia Solar', color: 'text-amber-400', ready: true },
   { icon: Calculator, label: 'Contabilidade', color: 'text-green-400', ready: false },
-  { icon: Users, label: 'RH e Gestão de Pessoas', color: 'text-purple-400', ready: false },
+  { icon: Users, label: 'RH e Gestão de Pessoas', color: 'text-purple-400', ready: true },
+  { icon: Building2, label: 'Outros segmentos', color: 'text-teal-400', ready: true },
 ]
 
 const STEPS = [
-  { n: 1, title: 'Escolha o segmento', desc: 'Advocacia, energia solar e mais. Cada setor tem um pacote pensado para ele.' },
+  { n: 1, title: 'Escolha o segmento', desc: 'Advocacia, energia solar ou qualquer outro ramo. Cada empresa já nasce com um pacote inicial.' },
   { n: 2, title: 'Configuração automática', desc: 'Categorias, documentos modelo, trilhas e quizzes criados na hora.' },
   { n: 3, title: 'Sua equipe treina', desc: 'Convide o time, atribua trilhas por cargo e acompanhe o progresso.' },
 ]

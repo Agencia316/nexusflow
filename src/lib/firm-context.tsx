@@ -143,7 +143,28 @@ export function segmentLabel(segment?: string): string {
       return 'energia solar fotovoltaica'
     case 'advocacia':
       return 'advocacia'
+    case 'rh':
+      return 'RH e gestão de pessoas'
+    case 'outro':
+      return 'outro segmento'
     default:
       return segment || 'advocacia'
   }
 }
+
+/** Emoji do segmento. Segmento desconhecido/genérico usa um ícone neutro. */
+export function segmentIcon(segment?: string | null): string {
+  switch (segment) {
+    case 'solar':
+      return '☀️'
+    case 'advocacia':
+      return '⚖️'
+    case 'rh':
+      return '👥'
+    default:
+      return '🏢'
+  }
+}
+
+/** Segmentos que têm ferramentas embutidas (aba Ferramentas). */
+export const SEGMENTS_WITH_TOOLS = ['advocacia', 'solar']
