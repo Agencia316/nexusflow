@@ -91,7 +91,11 @@ export async function POST(req: NextRequest) {
     body: JSON.stringify({ firmId: data.firm_id, segment }),
   })
 
-  const setup = await setupRes.json()
+  const setup = await setupRes.json().catch(() => ({ error: 'resposta inválida' }))
+  // A firma já existe neste ponto; se o conteúdo inicial falhou, o cadastro não
+  // é desfeito, mas a tela final precisa avisar em vez de mostrar "configurada".
+  const setupFailed = !setupRes.ok || !!setup.error
+  if (setupFailed) console.error('[register] setup-firm falhou para a firma %s: %s', data.firm_id, setup.error)
 
   // Chave de IA do onboarding. A validação acontece DEPOIS de criar a firma:
   // esta rota é pública, e validar antes transformaria /api/register num
@@ -123,7 +127,8 @@ export async function POST(req: NextRequest) {
     userId: data.user_id,
     slug: data.slug,
     segment: data.segment,
-    created: setup.created,
+    created: setup.created || { categories: 0, documents: 0, training_paths: 0 },
+    setupFailed,
     // null = não informou chave; false = informou e é inválida.
     aiKeyValid,
   })

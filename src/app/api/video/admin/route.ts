@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin as db } from '@/lib/supabase-admin'
+import { supabaseAdmin as db, hasServiceRole } from '@/lib/supabase-admin'
 import { getSession, resolveFirmId } from '@/lib/api-auth'
 import { getFirmAI } from '@/lib/firm-ai-context'
 import { callAi, aiErrorResponse, AI_NOT_CONFIGURED } from '@/lib/ai'
@@ -25,6 +25,13 @@ const int = (v: unknown, min: number, max: number, fallback: number) => {
 }
 
 export async function POST(req: NextRequest) {
+  // Estas tabelas não têm policy de RLS: sem a service role nada funciona, e
+  // falharia de forma confusa (login "incorreto", listas vazias).
+  if (!hasServiceRole) {
+    console.error('[video] SUPABASE_SERVICE_ROLE_KEY ausente no ambiente')
+    return err('Configuração do servidor incompleta. Contate o suporte.', 500)
+  }
+
   const session = getSession(req)
   if (!session) return err('Sessão ausente ou inválida.', 401)
   if (!session.isSuperAdmin && session.role !== 'admin' && session.role !== 'editor') {
