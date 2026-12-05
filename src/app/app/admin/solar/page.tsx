@@ -62,8 +62,8 @@ export default function SolarConfigPage() {
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto pb-24">
-      <button onClick={() => router.push('/app/admin')} className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 mb-4 transition">
-        <ArrowLeft className="w-3.5 h-3.5" /> Administração
+      <button onClick={() => router.push('/app/ferramentas')} className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 mb-4 transition">
+        <ArrowLeft className="w-3.5 h-3.5" /> Ferramentas
       </button>
       <div className="flex items-center gap-3 mb-2">
         <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">

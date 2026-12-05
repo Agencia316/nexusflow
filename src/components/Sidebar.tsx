@@ -10,12 +10,11 @@ import {
   LayoutDashboard, FileText, Plus, MessageSquareText,
   GraduationCap, BarChart3, Users, LogOut, BookOpen,
   ChevronRight, Wrench, Shield, Bell, Library, Settings,
-  Building2, Menu, X, ClipboardList, KeyRound, PlayCircle
+  Menu, X, ClipboardList, KeyRound, PlayCircle, Sun
 } from 'lucide-react'
 
 // managerOnly = admin + editor | adminOnly = admin only | superOnly = super-admin (Três16)
 const nav = [
-  { label: 'Administração',        href: '/app/admin',        icon: Building2, superOnly: true },
   { label: 'Dashboard',            href: '/app/dashboard',    icon: LayoutDashboard },
   { label: 'Treinamentos',         href: '/app/training',     icon: GraduationCap },
   { label: 'Vídeos',               href: '/app/videos',       icon: PlayCircle, managerOnly: true },
@@ -26,6 +25,7 @@ const nav = [
   { label: 'DocuChat (IA)',        href: '/app/chat',         icon: MessageSquareText },
   { label: 'Ferramentas',          href: '/app/ferramentas',  icon: Wrench, toolsOnly: true },
   { label: 'Propostas',            href: '/app/orcamentos',   icon: ClipboardList, solarOnly: true },
+  { label: 'Tabela solar',         href: '/app/admin/solar',  icon: Sun, sub: true, superOnly: true, solarOnly: true },
   { label: 'Relatórios',           href: '/app/reports',      icon: BarChart3, managerOnly: true },
   { label: 'Equipe',               href: '/app/team',         icon: Users },
   { label: 'Permissões',           href: '/app/permissoes',   icon: Shield, adminOnly: true },
