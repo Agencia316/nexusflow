@@ -3,7 +3,7 @@ import { supabaseAdmin as supabase } from '@/lib/supabase-admin'
 import { verifyKey, isAiProvider, DEFAULT_MODEL, type AiProvider } from '@/lib/ai'
 
 /** Segmentos aceitos no cadastro público ("outro" = qualquer empresa). */
-const SIGNUP_SEGMENTS = ['advocacia', 'solar', 'outro']
+const SIGNUP_SEGMENTS = ['advocacia', 'solar', 'rh', 'outro']
 
 function sanitizeBusinessType(value: unknown): string {
   if (typeof value !== 'string') return ''

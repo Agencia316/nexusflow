@@ -10,6 +10,7 @@ export type FirmAiContext = {
 
 const SEGMENT_CONTEXT: Record<string, string> = {
   solar: 'empresa de energia solar fotovoltaica — vendas, instalação, projetos, financiamento, pós-venda',
+  rh: 'área de RH e gestão de pessoas — recrutamento e seleção, integração de novos colaboradores, avaliação de desempenho, feedback, políticas internas',
   advocacia: 'escritório de advocacia previdenciária — Auxílio-Acidente INSS, B-36, B-94, critérios J1-J5, SDR, Closer',
 }
 

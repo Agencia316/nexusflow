@@ -18,7 +18,7 @@ const SEGMENTS = [
   { icon: Scale, label: 'Advocacia Previdenciária', color: 'text-blue-400', ready: true },
   { icon: Sun, label: 'Energia Solar', color: 'text-amber-400', ready: true },
   { icon: Calculator, label: 'Contabilidade', color: 'text-green-400', ready: false },
-  { icon: Users, label: 'RH e Gestão de Pessoas', color: 'text-purple-400', ready: false },
+  { icon: Users, label: 'RH e Gestão de Pessoas', color: 'text-purple-400', ready: true },
   { icon: Building2, label: 'Outros segmentos', color: 'text-teal-400', ready: true },
 ]
 

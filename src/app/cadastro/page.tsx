@@ -47,9 +47,8 @@ const SEGMENTS = [
     icon: Users,
     color: 'border-purple-500/40 bg-purple-500/5 text-purple-400',
     activeColor: 'border-purple-500 bg-purple-500/15 text-purple-300',
-    desc: 'Em breve — templates de onboarding, avaliação e treinamento',
-    items: ['Em desenvolvimento'],
-    disabled: true,
+    desc: 'Recrutamento, integração de novos colaboradores, avaliação de desempenho e políticas',
+    items: ['Processo de recrutamento e seleção', 'Plano de integração 30/60/90 dias', 'Avaliação de desempenho e feedback', 'Código de conduta para assinatura', 'Trilhas para colaboradores, gestores e RH'],
   },
   {
     id: 'outro',
@@ -259,7 +258,7 @@ export default function CadastroPage() {
                 <div className="relative">
                   <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"/>
                   <input value={firmName} onChange={e => setFirmName(e.target.value)}
-                    placeholder={segment === 'solar' ? 'Ex: Climadek Energia Solar' : segment === 'outro' ? 'Ex: Padaria Bom Dia' : 'Ex: Silva Advocacia'}
+                    placeholder={segment === 'solar' ? 'Ex: Climadek Energia Solar' : segment === 'outro' ? 'Ex: Padaria Bom Dia' : segment === 'rh' ? 'Ex: Grupo Horizonte' : 'Ex: Silva Advocacia'}
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-hidden focus:border-amber-500 transition"/>
                 </div>
               </div>

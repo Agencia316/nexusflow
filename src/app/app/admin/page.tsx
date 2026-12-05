@@ -31,6 +31,7 @@ const STATUS_META: Record<string, { label: string; cls: string }> = {
 const SEGMENTS = [
   { value: 'advocacia', label: 'Advocacia', icon: '⚖️' },
   { value: 'solar', label: 'Energia Solar', icon: '☀️' },
+  { value: 'rh', label: 'RH e Gestão de Pessoas', icon: '👥' },
   { value: 'outro', label: 'Outro segmento', icon: '🏢' },
 ]
 
