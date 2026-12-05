@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { loadYouTubeApi } from '@/lib/youtube'
+import { FACTOR_INFO, profileLabel, BEHAVIOR_DISCLAIMER, type BehaviorResult } from '@/lib/behavior-profile'
+import BehaviorBars from '@/components/BehaviorBars'
 import {
   PlayCircle, Pause, Play, RotateCcw, Loader2, AlertCircle, CheckCircle2,
-  Lock, ChevronLeft, LogOut, ClipboardCheck, XCircle, Hash, KeyRound,
+  Lock, ChevronLeft, LogOut, ClipboardCheck, XCircle, Hash, KeyRound, Sparkles, ChevronRight,
 } from 'lucide-react'
 
 /**
@@ -32,7 +34,9 @@ type VideoDetail = {
 type Progress = { pct: number; maxPosition: number; approved: boolean; attempts: number; bestScore: number | null; canQuiz: boolean }
 type Question = { id: string; question: string; options: string[] }
 type Result = { score: number; passed: boolean; correct: number; total: number; passScore: number; attempt: number }
-type View = 'login' | 'list' | 'video' | 'quiz' | 'result'
+type View = 'login' | 'list' | 'video' | 'quiz' | 'result' | 'behavior' | 'behaviorResult'
+type BehaviorState = { enabled: boolean; canTake: boolean; result: BehaviorResult | null }
+type BehaviorAnswer = { most?: number; least?: number }
 
 const STATUS: Record<VideoItem['status'], { label: string; cls: string }> = {
   nao_iniciou:      { label: 'Não iniciado',     cls: 'bg-slate-800 text-slate-400' },
@@ -70,6 +74,12 @@ export default function LearnerPage() {
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [result, setResult] = useState<Result | null>(null)
 
+  const [behavior, setBehavior] = useState<BehaviorState | null>(null)
+  const [bAssessmentId, setBAssessmentId] = useState('')
+  const [bGroups, setBGroups] = useState<{ words: string[] }[]>([])
+  const [bAnswers, setBAnswers] = useState<BehaviorAnswer[]>([])
+  const [bIndex, setBIndex] = useState(0)
+
   const logout = useCallback(() => {
     localStorage.removeItem(tokenKey)
     localStorage.removeItem(`${tokenKey}_name`)
@@ -93,6 +103,7 @@ export default function LearnerPage() {
   const loadList = useCallback(async () => {
     const data = await api('list')
     setVideos(data.videos)
+    setBehavior(data.behavior || null)
     setView('list')
   }, [api])
 
@@ -153,6 +164,34 @@ export default function LearnerPage() {
     try {
       const data = await api('quizSubmit', { videoId: video.id, attemptId, answers })
       setResult(data); setView('result')
+    } catch (e: any) { setError(e.message) }
+    setBusy(false)
+  }
+
+  async function startBehavior() {
+    setBusy(true); setError('')
+    try {
+      const data = await api('behaviorStart')
+      setBAssessmentId(data.assessmentId); setBGroups(data.groups)
+      setBAnswers(data.groups.map(() => ({}))); setBIndex(0); setView('behavior')
+    } catch (e: any) { setError(e.message) }
+    setBusy(false)
+  }
+
+  /** Marca "mais" ou "menos" numa palavra; a mesma palavra não pode ser as duas. */
+  function pickBehavior(kind: 'most' | 'least', wordIndex: number) {
+    setBAnswers(prev => prev.map((a, i) => {
+      if (i !== bIndex) return a
+      const other = kind === 'most' ? 'least' : 'most'
+      return { ...a, [kind]: wordIndex, [other]: a[other] === wordIndex ? undefined : a[other] }
+    }))
+  }
+
+  async function submitBehavior() {
+    setBusy(true); setError('')
+    try {
+      const data = await api('behaviorSubmit', { assessmentId: bAssessmentId, answers: bAnswers })
+      setBehavior({ enabled: true, canTake: false, result: data.result }); setView('behaviorResult')
     } catch (e: any) { setError(e.message) }
     setBusy(false)
   }
@@ -262,8 +301,122 @@ export default function LearnerPage() {
                 </p>
               </button>
             ))}
+
+            {behavior?.enabled && (
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                  <Sparkles className="w-5 h-5 text-amber-400 shrink-0 mt-0.5"/>
+                  <div className="flex-1">
+                    <p className="font-semibold text-sm">Perfil comportamental</p>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {behavior.result && !behavior.canTake
+                        ? `Seu perfil: ${profileLabel(behavior.result)} — ${FACTOR_INFO[behavior.result.primary].name}`
+                        : '24 grupos de palavras, cerca de 10 minutos. Não existe resposta certa ou errada. Seu gestor vê o resultado.'}
+                    </p>
+                  </div>
+                </div>
+                {behavior.canTake ? (
+                  <button onClick={startBehavior} disabled={busy}
+                    className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-onaccent font-semibold py-2.5 rounded-xl transition text-sm">
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin"/> : behavior.result ? 'Refazer a avaliação' : 'Responder agora'}
+                  </button>
+                ) : behavior.result && (
+                  <button onClick={() => setView('behaviorResult')}
+                    className="w-full flex items-center justify-center gap-1 bg-slate-800 hover:bg-slate-700 text-sm py-2.5 rounded-xl transition">
+                    Ver meu resultado <ChevronRight className="w-4 h-4"/>
+                  </button>
+                )}
+              </div>
+            )}
           </>
         )}
+
+        {/* ── Perfil comportamental: questionário ── */}
+        {view === 'behavior' && bGroups[bIndex] && (() => {
+          const group = bGroups[bIndex]
+          const answer = bAnswers[bIndex] || {}
+          const complete = answer.most !== undefined && answer.least !== undefined
+          const last = bIndex === bGroups.length - 1
+          return (
+            <>
+              <div>
+                <div className="flex items-center justify-between">
+                  <h1 className="text-lg font-bold">Perfil comportamental</h1>
+                  <span className="text-xs text-slate-400 tabular-nums">Grupo {bIndex + 1} de {bGroups.length}</span>
+                </div>
+                <div className="mt-2 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-500 transition-all" style={{ width: `${(bIndex / bGroups.length) * 100}%` }}/>
+                </div>
+                <p className="text-sm text-slate-400 mt-3">
+                  Pensando em como você é no trabalho, marque a palavra que <strong className="text-white">MAIS</strong> e a que <strong className="text-white">MENOS</strong> descreve você.
+                </p>
+              </div>
+              <div className="space-y-2">
+                {group.words.map((word, wi) => (
+                  <div key={wi} className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center gap-2">
+                    <span className="flex-1 text-sm font-medium">{word}</span>
+                    <button type="button" aria-pressed={answer.most === wi} onClick={() => pickBehavior('most', wi)}
+                      className={`text-xs font-semibold px-3 py-2 rounded-lg border transition ${
+                        answer.most === wi ? 'border-green-500 bg-green-500/15 text-green-300' : 'border-slate-700 bg-slate-800 text-slate-400'
+                      }`}>
+                      Mais
+                    </button>
+                    <button type="button" aria-pressed={answer.least === wi} onClick={() => pickBehavior('least', wi)}
+                      className={`text-xs font-semibold px-3 py-2 rounded-lg border transition ${
+                        answer.least === wi ? 'border-red-500 bg-red-500/15 text-red-300' : 'border-slate-700 bg-slate-800 text-slate-400'
+                      }`}>
+                      Menos
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {errorBox}
+              <div className="flex gap-2">
+                <button onClick={() => (bIndex === 0 ? backToList() : setBIndex(bIndex - 1))} disabled={busy}
+                  className="flex items-center justify-center gap-1 bg-slate-800 hover:bg-slate-700 text-sm px-4 py-3 rounded-xl transition">
+                  <ChevronLeft className="w-4 h-4"/> {bIndex === 0 ? 'Sair' : 'Voltar'}
+                </button>
+                <button onClick={() => (last ? submitBehavior() : setBIndex(bIndex + 1))} disabled={!complete || busy}
+                  className="flex-1 flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-onaccent font-semibold py-3 rounded-xl transition">
+                  {busy ? <Loader2 className="w-4 h-4 animate-spin"/> : last ? 'Concluir avaliação' : 'Próximo'}
+                </button>
+              </div>
+            </>
+          )
+        })()}
+
+        {/* ── Perfil comportamental: resultado ── */}
+        {view === 'behaviorResult' && behavior?.result && (() => {
+          const r = behavior.result
+          const main = FACTOR_INFO[r.primary]
+          return (
+            <>
+              <button onClick={backToList} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition">
+                <ChevronLeft className="w-4 h-4"/> Treinamentos
+              </button>
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div>
+                  <p className="text-xs text-slate-400">Seu perfil comportamental</p>
+                  <h1 className="text-2xl font-bold mt-0.5">
+                    <span className={main.text}>{profileLabel(r)}</span> — {main.name}
+                    {r.secondary && <span className="text-slate-400 text-base font-medium"> com {FACTOR_INFO[r.secondary].name}</span>}
+                  </h1>
+                  <p className="text-sm text-slate-300 mt-2">{main.summary}</p>
+                </div>
+                <BehaviorBars scores={r.scores}/>
+                <div>
+                  <p className="text-sm font-semibold mb-1.5">Pontos fortes</p>
+                  <ul className="space-y-1">{main.strengths.map(s => <li key={s} className="text-sm text-slate-300 flex gap-2"><CheckCircle2 className="w-4 h-4 text-green-400 shrink-0 mt-0.5"/>{s}</li>)}</ul>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold mb-1.5">Pontos de atenção</p>
+                  <ul className="space-y-1">{main.attention.map(s => <li key={s} className="text-sm text-slate-300 flex gap-2"><AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5"/>{s}</li>)}</ul>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">{BEHAVIOR_DISCLAIMER} Seu gestor também vê este resultado.</p>
+              </div>
+            </>
+          )
+        })()}
 
         {/* ── Vídeo ── */}
         {view === 'video' && video && progress && (

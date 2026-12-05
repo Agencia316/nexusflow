@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
     case 'questionsGenerate': return questionsGenerate(firmId, body)
     case 'learnerCreate': return learnerCreate(firmId, body)
     case 'learnerUpdate': return learnerUpdate(firmId, body)
+    case 'behaviorToggle': return behaviorToggle(firmId, body)
+    case 'behaviorAllowRetake': return behaviorAllowRetake(firmId, body)
     default: return err('Ação desconhecida.')
   }
 }
@@ -68,7 +70,7 @@ async function ownVideo(firmId: string, videoId: unknown) {
 // ── Visão geral (relatório, colaboradores e vídeos numa chamada só) ──────────
 
 async function overview(firmId: string) {
-  const [{ data: firm }, { data: videos }, { data: learners }] = await Promise.all([
+  const [{ data: firm }, { data: videos }, { data: learners }, { data: settings }, { data: assessments }] = await Promise.all([
     db.from('nf_firms').select('name, slug').eq('id', firmId).maybeSingle(),
     db.from('nf_video_trainings')
       .select('id, title, description, youtube_id, duration_seconds, pass_score, min_watch_pct, questions_per_attempt, transcript, status, created_at')
@@ -76,7 +78,23 @@ async function overview(firmId: string) {
     db.from('nf_video_learners')
       .select('id, matricula, name, sector, joined_at, left_at, locked_until')
       .eq('firm_id', firmId).order('matricula'),
+    db.from('nf_firm_settings').select('behavior_enabled').eq('firm_id', firmId).maybeSingle(),
+    db.from('nf_behavior_assessments')
+      .select('learner_id, scores, primary_factor, secondary_factor, completed_at, retake_allowed')
+      .eq('firm_id', firmId).eq('status', 'completed').order('completed_at', { ascending: false }),
   ])
+
+  // Fica só a avaliação concluída mais recente de cada colaborador.
+  const behavior: any[] = []
+  const seen = new Set<string>()
+  for (const a of assessments || []) {
+    if (seen.has(a.learner_id)) continue
+    seen.add(a.learner_id)
+    behavior.push({
+      learnerId: a.learner_id, scores: a.scores, primary: a.primary_factor,
+      secondary: a.secondary_factor || null, completedAt: a.completed_at, retakeAllowed: !!a.retake_allowed,
+    })
+  }
 
   const videoIds = (videos || []).map(v => v.id)
   const [{ data: qs }, { data: progress }] = await Promise.all([
@@ -103,6 +121,8 @@ async function overview(firmId: string) {
     videos: (videos || []).map(v => ({ ...v, questions: counts.get(v.id) || { total: 0, approved: 0 } })),
     learners: learners || [],
     progress: progress || [],
+    behaviorEnabled: !!settings?.behavior_enabled,
+    behavior,
   })
 }
 
@@ -336,4 +356,25 @@ async function learnerUpdate(firmId: string, body: any) {
     default:
       return err('Operação desconhecida.')
   }
+}
+
+// ── Perfil comportamental ────────────────────────────────────────────────────
+
+async function behaviorToggle(firmId: string, body: any) {
+  const { error } = await db.from('nf_firm_settings')
+    .upsert({ firm_id: firmId, behavior_enabled: body.enabled === true }, { onConflict: 'firm_id' })
+  if (error) return err('Não foi possível salvar a configuração.', 500)
+  return NextResponse.json({ ok: true })
+}
+
+/** Libera o colaborador para refazer a avaliação; o resultado atual fica no histórico. */
+async function behaviorAllowRetake(firmId: string, body: any) {
+  if (typeof body.learnerId !== 'string') return err('Colaborador inválido.')
+  const { data: last } = await db.from('nf_behavior_assessments')
+    .select('id')
+    .eq('firm_id', firmId).eq('learner_id', body.learnerId).eq('status', 'completed')
+    .order('completed_at', { ascending: false }).limit(1).maybeSingle()
+  if (!last) return err('Este colaborador ainda não respondeu a avaliação.', 404)
+  await db.from('nf_behavior_assessments').update({ retake_allowed: true }).eq('id', last.id)
+  return NextResponse.json({ ok: true })
 }

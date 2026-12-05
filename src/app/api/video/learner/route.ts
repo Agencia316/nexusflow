@@ -4,6 +4,8 @@ import {
   getLearnerSession, signLearnerToken, hashPin, safeEqual, judgeHeartbeat, shuffle,
   watchedPct, learnerStatus, type Range, type LearnerSession,
 } from '@/lib/video'
+import { drawQuestionnaire, questionnaireView, resolvePicks, scoreBehavior, type DrawnGroup } from '@/lib/behavior'
+import type { BehaviorResult } from '@/lib/behavior-profile'
 
 export const runtime = 'nodejs'
 
@@ -52,6 +54,8 @@ export async function POST(req: NextRequest) {
     case 'heartbeat': return heartbeat(session, body)
     case 'quizStart': return quizStart(session, body)
     case 'quizSubmit': return quizSubmit(session, body)
+    case 'behaviorStart': return behaviorStart(session)
+    case 'behaviorSubmit': return behaviorSubmit(session, body)
     default: return err('Ação desconhecida.')
   }
 }
@@ -128,6 +132,7 @@ async function list(s: LearnerSession) {
   const byVideo = new Map((progress || []).map(p => [p.video_id, p]))
 
   return NextResponse.json({
+    behavior: await behaviorState(s),
     videos: (videos || []).map(v => {
       const p = byVideo.get(v.id)
       return {
@@ -377,4 +382,93 @@ async function quizSubmit(s: LearnerSession, body: any) {
   return NextResponse.json({
     score, passed, correct, total: drawn.length, passScore: video.pass_score, attempt: p.attempts + 1,
   })
+}
+
+// ── Perfil comportamental (modelo DISC) ──────────────────────────────────────
+
+function toResult(row: any): BehaviorResult {
+  return {
+    scores: row.scores,
+    primary: row.primary_factor,
+    secondary: row.secondary_factor || null,
+    completedAt: row.completed_at,
+  }
+}
+
+/** Situação da avaliação para o colaborador: se está ligada, se pode responder e o último resultado. */
+async function behaviorState(s: LearnerSession) {
+  const { data: settings } = await db
+    .from('nf_firm_settings').select('behavior_enabled').eq('firm_id', s.firmId).maybeSingle()
+  const enabled = !!settings?.behavior_enabled
+
+  const { data: last } = await db
+    .from('nf_behavior_assessments')
+    .select('scores, primary_factor, secondary_factor, completed_at, retake_allowed')
+    .eq('learner_id', s.learnerId).eq('status', 'completed')
+    .order('completed_at', { ascending: false }).limit(1).maybeSingle()
+
+  return {
+    enabled,
+    // Responde uma vez; para refazer, o gestor precisa liberar.
+    canTake: enabled && (!last || !!last.retake_allowed),
+    result: last ? toResult(last) : null,
+  }
+}
+
+async function behaviorStart(s: LearnerSession) {
+  const state = await behaviorState(s)
+  if (!state.enabled) return err('A avaliação de perfil não está disponível.', 403)
+  if (!state.canTake) return err('Você já respondeu esta avaliação. Para refazer, fale com seu gestor.', 409)
+
+  // Avaliação em andamento é retomada com a mesma ordem sorteada.
+  const { data: pending } = await db
+    .from('nf_behavior_assessments')
+    .select('id, item_order')
+    .eq('learner_id', s.learnerId).eq('status', 'in_progress')
+    .order('started_at', { ascending: false }).limit(1).maybeSingle()
+
+  if (pending) {
+    return NextResponse.json({ assessmentId: pending.id, groups: questionnaireView(pending.item_order as DrawnGroup[]) })
+  }
+
+  const drawn = drawQuestionnaire()
+  const { data: created, error } = await db
+    .from('nf_behavior_assessments')
+    .insert({ firm_id: s.firmId, learner_id: s.learnerId, item_order: drawn })
+    .select('id').single()
+  if (error || !created) return err('Não foi possível abrir a avaliação.', 500)
+  return NextResponse.json({ assessmentId: created.id, groups: questionnaireView(drawn) })
+}
+
+async function behaviorSubmit(s: LearnerSession, body: any) {
+  const state = await behaviorState(s)
+  if (!state.enabled) return err('A avaliação de perfil não está disponível.', 403)
+  if (!state.canTake) return err('Você já respondeu esta avaliação. Para refazer, fale com seu gestor.', 409)
+  if (typeof body.assessmentId !== 'string') return err('Avaliação inválida.')
+
+  const { data: assessment } = await db
+    .from('nf_behavior_assessments')
+    .select('id, item_order, status')
+    .eq('id', body.assessmentId).eq('learner_id', s.learnerId)
+    .maybeSingle()
+  if (!assessment) return err('Avaliação não encontrada.', 404)
+  if (assessment.status !== 'in_progress') return err('Esta avaliação já foi entregue.', 409)
+
+  const picks = resolvePicks(assessment.item_order as DrawnGroup[], body.answers)
+  if (!picks) return err('Em cada grupo, marque a palavra que MAIS e a que MENOS descreve você.')
+
+  const { scores, primary, secondary } = scoreBehavior(picks)
+  const stamp = new Date().toISOString()
+
+  // A liberação de refazer foi usada: as anteriores ficam só como histórico.
+  await db.from('nf_behavior_assessments').update({ retake_allowed: false })
+    .eq('learner_id', s.learnerId).eq('status', 'completed')
+
+  await db.from('nf_behavior_assessments').update({
+    status: 'completed', answers: picks, scores,
+    primary_factor: primary, secondary_factor: secondary, completed_at: stamp,
+  }).eq('id', assessment.id)
+
+  const result: BehaviorResult = { scores, primary, secondary, completedAt: stamp }
+  return NextResponse.json({ result })
 }
